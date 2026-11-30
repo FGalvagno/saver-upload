@@ -1,7 +1,9 @@
 @echo off
-REM Compila SAVER con Nuitka (carpeta "build\saver_app.dist" con SAVER.exe adentro).
+REM Compila SAVER con Nuitka (carpeta "build\saver_app.dist" con SAVER.exe adentro) y, si Inno Setup 6 esta instalado,
+REM genera el instalador "installer\SAVER_setup_<version>.exe".
 REM Requisitos: Python 3.8 del MISMO tipo (32 o 64 bits) que las PC de destino, con internet la primera vez
 REM (Nuitka descarga el compilador MinGW64). Compilar en una PC con Windows 10/11, no en la Windows 7.
+REM Para el instalador: Inno Setup 6 (gratis) https://jrsoftware.org/isdl.php
 cd /d "%~dp0"
 REM Python que se usa para compilar: tiene que ser 3.8 (el ultimo que corre en Windows 7).
 REM Se instala con: py install 3.8   (o py install 3.8-32 si las PC de destino son de 32 bits)
@@ -29,5 +31,26 @@ if errorlevel 1 (
 )
 echo.
 echo Listo: build\saver_app.dist\SAVER.exe
-echo Copiar la carpeta build\saver_app.dist completa a la PC de destino, junto con config_*.json y SAVER.exe --config ...
+
+%PY% make_pcs_inc.py
+set "ISCC="
+if exist "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
+if exist "%ProgramFiles%\Inno Setup 6\ISCC.exe" set "ISCC=%ProgramFiles%\Inno Setup 6\ISCC.exe"
+if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
+if "%ISCC%"=="" (
+  echo.
+  echo No se encontro Inno Setup 6: no se genero el instalador.
+  echo Instalarlo desde https://jrsoftware.org/isdl.php y volver a ejecutar este archivo.
+  pause
+  exit /b 0
+)
+"%ISCC%" installer.iss
+if errorlevel 1 (
+  echo.
+  echo *** Fallo la generacion del instalador. Copia el mensaje de arriba.
+  pause
+  exit /b 1
+)
+echo.
+echo Instalador listo: installer\SAVER_setup_1.4.0.exe
 pause

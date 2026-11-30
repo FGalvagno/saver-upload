@@ -37,7 +37,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-VERSION = "1.4.0"
+VERSION = "1.4.2"
 NS = 1000000000
 log = logging.getLogger("saver")
 
@@ -84,6 +84,26 @@ def validate_instrument(inst):
         raise ConfigError("instrumento %s: timestamp necesita 'column' o 'columns'" % nombre)
     if "format" not in t:
         raise ConfigError("instrumento %s: timestamp necesita 'format' (strftime)" % nombre)
+
+
+def _carpeta_de_datos(patron):
+    """Carpeta (sin comodines) donde están los archivos de un equipo."""
+    d = os.path.dirname(patron)
+    while d and any(c in d for c in "*?["):
+        nd = os.path.dirname(d)
+        if nd == d:
+            break
+        d = nd
+    return os.path.abspath(d or ".")
+
+
+def _dentro_de(ruta, carpeta):
+    """True si 'ruta' es 'carpeta' o está dentro de ella."""
+    a, b = os.path.normcase(os.path.abspath(ruta)), os.path.normcase(os.path.abspath(carpeta))
+    try:
+        return os.path.commonpath([a, b]) == b
+    except ValueError:                      # unidades distintas en Windows
+        return False
 
 
 class PcRequired(ConfigError):
@@ -175,6 +195,15 @@ def load_config(path, pc=None):
         validate_instrument(inst)
         patrones = inst["path"] if isinstance(inst["path"], list) else [inst["path"]]
         inst["_patrones"] = [resolve_path(base_dir, p) for p in patrones]
+        # Garantía: el programa escribe sólo en su estado, cola y log; nunca dentro de la carpeta de datos de un equipo.
+        for pat in inst["_patrones"]:
+            # en Licel la ruta es la propia carpeta de datos; en los demás, la carpeta del archivo o patrón
+            datos = _carpeta_de_datos(pat.rstrip("/\\") + "/x") if inst.get("type") == "licel" else _carpeta_de_datos(pat)
+            for k in ("spool_dir", "state_file", "log_file"):
+                destino = col[k] if k == "spool_dir" else os.path.dirname(col[k])
+                if _dentro_de(destino, datos):
+                    raise ConfigError("«%s» (%s) está dentro de la carpeta de datos de %s (%s): elegí otra carpeta para no "
+                                      "escribir junto a los archivos originales" % (k, col[k], inst["name"], datos))
     return cfg
 
 
@@ -475,6 +504,27 @@ def spool_replace(spool_dir, nombre, lineas):
     os.replace(tmp, destino)
 
 
+def purge_spool(spool_dir, max_days):
+    """Borra de la cola los archivos con más de max_days días (lotes sin enviar, rechazados y temporales).
+    Devuelve cuántos borró. max_days <= 0 desactiva la limpieza."""
+    if not max_days or max_days <= 0 or not os.path.isdir(spool_dir):
+        return 0
+    limite = time.time() - max_days * 86400
+    borrados = 0
+    for patron in ("*.lp", "*.lp.rechazado", "*.lp.tmp"):
+        for path in glob.glob(os.path.join(spool_dir, patron)):
+            try:
+                if os.path.getmtime(path) < limite:
+                    os.remove(path)
+                    borrados += 1
+            except OSError as e:
+                log.warning("no se pudo limpiar %s (%s)", path, e)
+    if borrados:
+        log.warning("cola: se descartaron %d lotes con más de %g días sin poder enviarse (esos datos no se recuperan)",
+                    borrados, max_days)
+    return borrados
+
+
 def flush_spool(spool_dir, infl):
     """Envía los lotes en cola, del más viejo al más nuevo. Devuelve (enviados, estado)."""
     enviados = 0
@@ -574,6 +624,7 @@ def run_cycle(cfg, dry_run):
     # Primero se guarda la cola y después el estado: si se corta en el medio,
     # lo peor que pasa es un reenvío de puntos idénticos (InfluxDB los sobrescribe).
     save_state(col["state_file"], state)
+    purge_spool(col["spool_dir"], col.get("queue_max_days", 3))
     enviados, estado = flush_spool(col["spool_dir"], infl)
     pendientes = len(glob.glob(os.path.join(col["spool_dir"], "*.lp")))
     log.info("ciclo: %d líneas nuevas, %d lotes enviados, %d pendientes en cola (%s)",

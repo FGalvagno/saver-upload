@@ -139,3 +139,39 @@ cada `interval_seconds`. Alcanza con ponerlo en «Iniciar con Windows».
 `SAVER.exe` (o `saver_app.py`) sin `--config` busca la configuración así: la última usada (`ultima_config.txt`); si no,
 `config.json` junto al programa (o el único `config*.json`; si hay varios, pregunta cuál); si no hay ninguno, crea `config.json` con valores
 por defecto y abre la ventana de Configuración para completarla (URL, bucket, token y equipos).
+
+## Instalador (Inno Setup)
+
+`build_exe.bat` compila el `.exe` y, si hay **Inno Setup 6** instalado en esa PC (gratis, https://jrsoftware.org/isdl.php),
+genera además `installer\SAVER_setup_1.4.0.exe` a partir de `installer.iss`.
+
+El instalador no pide administrador: instala en `%LOCALAPPDATA%\SAVER` (ahí el programa puede escribir su estado, cola y log),
+pregunta en qué PC se instala (`pasivos1`, `pasivos2`, `lidar`: la lista sale del `config.json`), ofrece iniciar con Windows
+(misma entrada de registro que la opción del menú Archivo) y crea el acceso directo. Al actualizar **no pisa** el `config.json`,
+`estado`, `cola` ni `logs`. Al desinstalar quita el programa y la entrada de inicio; los datos locales quedan.
+El inicio automático ocurre al abrir sesión el usuario que instaló (en la PC del LIDAR, `LIDAR HSRL I`).
+
+## Archivos locales y manejo de datos
+
+Todo se guarda junto al programa (o junto al `config.json`):
+
+| Archivo / carpeta | Qué es |
+|---|---|
+| `estado\state_<pc>.json` | Por cada archivo de datos, hasta qué byte se leyó; último dato de cada equipo; última hora de LIDAR enviada |
+| `cola_<pc>\*.lp` | Lotes pendientes de envío (formato de InfluxDB), hasta confirmar HTTP 204 |
+| `cola_<pc>\*.lp.rechazado` | Lotes que InfluxDB rechazó por error de datos (4xx); no se reintentan |
+| `cola_<pc>\parcial_<equipo>.lp` | Dato parcial de la hora en curso del LIDAR (se reemplaza en cada ciclo) |
+| `logs\collector_<pc>.log` (+ `.1`, `.2`, `.3`) | Registro, rota a los 2 MB |
+| `token.txt` | Token de InfluxDB, si se cargó desde el programa |
+| `ui_prefs.json`, `ultima_pc.txt`, `ultima_config.txt`, `config.json.bak` | Preferencias, PC y configuración recordadas, copia anterior de la configuración |
+| `saver_app_error.txt` | Sólo si el programa se cae al arrancar |
+
+Los archivos de los equipos se **leen y nunca se modifican ni se borran**: el programa los abre sólo en modo lectura y escribe únicamente
+en su estado, cola y log. Además, si `spool_dir`, `state_file` o `log_file` apuntan *dentro* de la carpeta de datos de un equipo, el programa
+se niega a iniciar con un mensaje explicativo. En cada ciclo se leen sólo las líneas nuevas (desde el último byte
+guardado), se arman los puntos y se escriben primero en `cola` (en disco); recién después se envían, y un lote se borra sólo si InfluxDB
+responde 204. Sin internet o con error 429, los lotes quedan en la cola y se reenvían en orden. Si el programa se corta, se reanuda
+desde el estado guardado; lo peor que puede pasar es reenviar puntos idénticos, que InfluxDB sobrescribe.
+Un lote no se queda en la cola más de `collector.queue_max_days` días (3 por defecto; 0 = sin límite): en cada ciclo se borran
+los `.lp`, `.rechazado` y `.tmp` más viejos, y el log avisa cuántos se descartaron. Esos datos **no se recuperan** (el programa ya
+avanzó su posición de lectura en los archivos de los equipos). Se cambia en Configuración > Recolección.

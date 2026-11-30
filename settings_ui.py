@@ -287,6 +287,7 @@ class SettingsDialog(_Modal):
         self.v_batch = tk.StringVar(value=_fmt(col.get("batch_size", 1000)))
         self.v_old = tk.StringVar(value=_fmt(col.get("skip_older_than_days", 30)))
         self.v_stale = tk.StringVar(value=_fmt(col.get("stale_minutes", 120)))
+        self.v_qdays = tk.StringVar(value=_fmt(col.get("queue_max_days", 3)))
         if self.multi:
             ttk.Label(t2, text="Esta PC").grid(row=0, column=0, sticky="w", pady=4, padx=(0, 10))
             ttk.Label(t2, text="%s   (los datos llevan la etiqueta pc=%s; se elige al instalar)" % (self.pc, self.pc),
@@ -301,9 +302,11 @@ class SettingsDialog(_Modal):
         self._fila(t2, 2, "Líneas por envío (lote)", self.v_batch, 10)
         self._fila(t2, 3, "Ignorar datos más viejos que (días)", self.v_old, 10)
         self._fila(t2, 4, "Avisar si un equipo no manda datos hace más de (min)", self.v_stale, 10)
+        self._fila(t2, 5, "Días máximos de un lote en la cola sin enviar (0 = sin límite)", self.v_qdays, 10)
         ttk.Label(t2, text="El plan gratuito de InfluxDB Cloud conserva 30 días: no uses más de 30 en «Ignorar datos».\n"
+                           "Los lotes que llevan más días en la cola se descartan (esos datos se pierden).\n"
                            "Las carpetas de estado, cola y log se cambian en el archivo .json (requiere reiniciar).",
-                  foreground="#555").grid(row=5, column=0, columnspan=3, sticky="w", pady=(14, 0))
+                  foreground="#555").grid(row=6, column=0, columnspan=3, sticky="w", pady=(14, 0))
 
         # ---- equipos
         t3 = ttk.Frame(nb, padding=12)
@@ -521,6 +524,7 @@ class SettingsDialog(_Modal):
             rc["batch_size"] = self._num(self.v_batch, "Líneas por envío", int, 1, 50000)
             rc["skip_older_than_days"] = self._num(self.v_old, "Ignorar datos más viejos que", float, 0, 3650)
             rc["stale_minutes"] = self._num(self.v_stale, "Avisar si un equipo no manda datos", float, 1, 525600)
+            rc["queue_max_days"] = self._num(self.v_qdays, "Días máximos en la cola", float, 0, 3650)
         except ValueError as e:
             messagebox.showerror("Configuración", str(e), parent=self)
             return
