@@ -37,7 +37,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-VERSION = "1.4.2"
+VERSION = "1.5.0"
 NS = 1000000000
 log = logging.getLogger("saver")
 
@@ -66,6 +66,12 @@ def resolve_path(base_dir, p):
 
 def validate_instrument(inst):
     nombre = inst.get("name", "<sin nombre>")
+    if inst.get("type") == "ups":
+        if not inst.get("name"):
+            raise ConfigError("instrumento %s: falta el campo 'name'" % nombre)
+        if inst.get("source", "auto") not in ("auto", "nut", "windows"):
+            raise ConfigError("instrumento %s: source tiene que ser auto, nut o windows" % nombre)
+        return
     if inst.get("type") == "licel":
         for k in ("name", "path"):
             if k not in inst:
@@ -193,6 +199,9 @@ def load_config(path, pc=None):
     instrumentos = cfg.get("instruments", [])
     for inst in instrumentos:
         validate_instrument(inst)
+        if inst.get("type") == "ups":          # no lee archivos
+            inst["_patrones"] = []
+            continue
         patrones = inst["path"] if isinstance(inst["path"], list) else [inst["path"]]
         inst["_patrones"] = [resolve_path(base_dir, p) for p in patrones]
         # Garantía: el programa escribe sólo en su estado, cola y log; nunca dentro de la carpeta de datos de un equipo.
@@ -569,6 +578,9 @@ def run_cycle(cfg, dry_run):
             if inst.get("type") == "licel":
                 import licel
                 lineas, st = licel.collect_licel(inst, state, col, build_line)
+            elif inst.get("type") == "ups":
+                import ups_monitor
+                lineas, st = ups_monitor.collect_ups(inst, state, col, build_line)
             else:
                 lineas, st = collect_instrument(inst, state, col)
         except Exception:
