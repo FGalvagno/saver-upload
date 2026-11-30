@@ -17,7 +17,17 @@ if errorlevel 1 (
 %PY% --version
 REM Borrar compilaciones anteriores para no mezclar versiones de Python
 if exist build rmdir /s /q build
+REM Dependencias de Python: pip, las del programa (requirements.txt) y las de compilacion (Nuitka)
+echo.
+echo Instalando dependencias de Python...
+%PY% -m ensurepip --upgrade >nul 2>&1
+%PY% -m pip install --upgrade pip
+%PY% -m pip install -r requirements.txt
+if errorlevel 1 goto :error_deps
 %PY% -m pip install --upgrade nuitka ordered-set zstandard
+if errorlevel 1 goto :error_deps
+echo.
+echo Compilando...
 %PY% -m nuitka --standalone --enable-plugin=tk-inter --windows-console-mode=disable ^
   --include-module=licel --include-module=settings_ui --output-filename=SAVER.exe --output-dir=build ^
   --assume-yes-for-downloads --company-name=SAVERNET --product-name="SAVER Nodo PILAR" ^
@@ -54,3 +64,10 @@ if errorlevel 1 (
 echo.
 echo Instalador listo: installer\SAVER_setup_1.4.0.exe
 pause
+exit /b 0
+
+:error_deps
+echo.
+echo *** No se pudieron instalar las dependencias de Python. Revisar la conexion a internet y el mensaje de arriba.
+pause
+exit /b 1
