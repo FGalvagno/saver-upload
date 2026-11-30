@@ -3,7 +3,7 @@
 ; su estado, cola y log. Pregunta en qué PC se instala y, si se lo pide, lo deja iniciando con Windows.
 #include "pcs.inc"
 #define AppName "SAVER - Nodo PILAR"
-#define AppVersion "1.4.0"
+#define AppVersion "1.5.0"
 
 [Setup]
 AppId={{363C2C4C-6608-440F-8D4C-988D7A6A47B6}

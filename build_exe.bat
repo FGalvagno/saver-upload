@@ -40,7 +40,7 @@ echo Compilando...
 "%PY%" -m nuitka --standalone --enable-plugin=tk-inter --windows-console-mode=disable ^
   --include-module=licel --include-module=ups_monitor --include-module=settings_ui --output-filename=SAVER.exe --output-dir=build ^
   --assume-yes-for-downloads --company-name=SAVERNET --product-name="SAVER Nodo PILAR" ^
-  --product-version=1.4.0 --file-version=1.4.0 ^
+  --product-version=1.5.0 --file-version=1.5.0 ^
   --windows-icon-from-ico=icons\saver.ico --include-data-dir=icons=icons saver_app.py
 if errorlevel 1 (
   echo.
@@ -71,7 +71,7 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
-echo Instalador listo: installer\SAVER_setup_1.4.0.exe
+echo Instalador listo: installer\SAVER_setup_1.5.0.exe
 pause
 exit /b 0
 
