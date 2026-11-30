@@ -80,6 +80,48 @@ La antigüedad del último dato se calcula en Grafana como `ahora - ultimo_dato`
 - Radiación: los valores son **milivoltios crudos** (`piranometro_mv`, `uva_mv`, `uvb_mv`). Para pasarlos a W/m² hay que aplicar el factor de calibración de cada sensor.
 - El primer envío sube los últimos 30 días. Con radiación (1 dato por minuto) son unos 5,5 MB, un poco más que el límite del plan gratuito (5 MB cada 5 minutos): el recolector deja el resto en cola y lo termina de enviar en la pasada siguiente. Es normal ver avisos de "HTTP 429" en ese momento.
 
+## UPS Eaton 9SX 6000 (`ups_monitor.py`, PC pasivos1)
+Equipo `ups_eaton` (`"type": "ups"`) en `config.json`. No lee archivos: consulta la UPS conectada por USB.
+
+**Fuentes de datos** (campo `source`):
+- `nut`: servidor NUT (Network UPS Tools, driver `usbhid-ups`) en `host`:`port` (por defecto `127.0.0.1:3493`). Da todo: tensiones, frecuencias, carga, autonomía, temperatura y alarmas.
+- `windows`: la batería que Windows ve por USB (WMI `Win32_Battery`). No hay que instalar nada, pero sólo da carga %, autonomía y si está en red o en batería.
+- `auto` (por defecto): usa NUT si responde; si no hay servidor NUT, usa Windows.
+
+**Qué se envía**
+- `ups` (un punto por ciclo): `bateria_carga_pct`, `bateria_autonomia_s`, `bateria_v`, `entrada_v`, `entrada_hz`, `salida_v`, `salida_hz`, `salida_a`, `carga_pct`, `potencia_w`, `potencia_va`, `temperatura_c`, `alarma`, `autotest`, `estado` (texto de NUT, p. ej. `OL CHRG`), `en_red`, `en_bateria`, `bateria_baja`, `reemplazar_bateria`, `sobrecarga`, `bypass`, `fuente`. Del período desde el ciclo anterior: `entrada_v_min`, `entrada_v_max`, `carga_max_pct`, `seg_en_bateria` y `muestras`. Con la fuente `windows` sólo llegan la carga, la autonomía y los indicadores de estado.
+- `ups_evento` (tag `tipo`, campos `activo`, `descripcion`): `corte_energia` (`activo=true` al pasar a batería; `false` al volver la red, con `duracion_s`), `bateria_baja`, `reemplazar_bateria`, `sobrecarga`, `bypass`, `alarma`, `apagado_forzado`, `salida_apagada`, `reduccion_tension`, `elevacion_tension`, `calibracion`, `comunicacion` (`false` = se perdió la comunicación con la UPS) y `autotest`.
+- `estado_equipo` agrega `ups_comunicacion`, `ups_estado` y, si falla, `ups_error`.
+
+**Muestreo:** el recolector corre cada 5 minutos, pero un hilo consulta la UPS cada `poll_seconds` (10 s), así no se pierde un corte corto. Con `--once` (Programador de tareas) no hay hilo: se compara con la corrida anterior y un corte que empieza y termina entre dos corridas no se ve. El último estado se guarda en el archivo de estado, así que un corte que sigue después de reiniciar el programa se mide completo.
+
+**Probar la UPS sin enviar nada:** `python ups_monitor.py` (o `python ups_monitor.py nut 127.0.0.1 eaton`) muestra todas las variables que se leen.
+
+**Instalar NUT en Windows** (para tener todos los datos):
+1. Ver si Windows es de 64 bits (Panel de control > Sistema). NUT para Windows sólo se publica para 64 bits y no hay instalador: es un archivo `.7z` para descomprimir.
+2. Descargar `NUT-for-Windows-x86_64-RELEASE-2.8.5-1-fixNSS.7z` de https://networkupstools.org/package/windows/ (la 2.8.5 sin `fixNSS` tenía DLL faltantes) y descomprimirlo con 7-Zip en `C:\NUT` (ruta sin espacios).
+3. En `C:\NUT\etc` copiar los `.sample` sin esa extensión y editar:
+   - `nut.conf`: `MODE=standalone`
+   - `ups.conf`:
+     ```
+     [eaton]
+       driver = usbhid-ups
+       port = auto
+       vendorid = 0463
+       winhid
+     ```
+     `winhid` (desde NUT 2.8.5) usa el HID de Windows: no hace falta Zadig y Windows sigue viendo la UPS como batería. Es experimental y de sólo lectura (no manda comandos a la UPS, que acá no se necesitan). Si no funciona, sacar `winhid` y cambiar el driver con Zadig (https://zadig.akeo.ie) a `libusb-win32`; con eso la fuente `windows` deja de andar.
+   - `upsd.conf`: `LISTEN 127.0.0.1 3493`
+   - `upsd.users`: puede quedar vacío (el recolector sólo lee).
+4. Probar en una consola como administrador, desde la carpeta donde estén los `.exe` (buscar `usbhid-ups.exe`):
+   - `usbhid-ups -a eaton -DD` (prueba el driver con mensajes de depuración; Ctrl+C para cortar)
+   - `upsdrvctl start`, después `upsd`, y `upsc eaton@localhost` (tiene que listar las variables).
+   - `python ups_monitor.py nut 127.0.0.1 eaton`
+5. Dejarlo como servicio con `nut.exe` (ver `nut.exe -h`), para que arranque con Windows.
+6. Si el software de Eaton (Intelligent Power Protector o Manager) está instalado y usa el USB, desinstalarlo: sólo un programa puede usar la UPS a la vez.
+
+Mientras NUT no esté instalado, con `source: auto` se reciben los datos básicos desde Windows.
+
 ## Aplicación de bandeja (`saver_app.py`)
 
 Corre el recolector de forma continua y muestra su estado en un icono junto al reloj.
