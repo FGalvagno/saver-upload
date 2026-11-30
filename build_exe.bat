@@ -38,7 +38,7 @@ if errorlevel 1 goto :error_deps
 echo.
 echo Compilando...
 "%PY%" -m nuitka --standalone --enable-plugin=tk-inter --windows-console-mode=disable ^
-  --include-module=licel --include-module=settings_ui --output-filename=SAVER.exe --output-dir=build ^
+  --include-module=licel --include-module=ups_monitor --include-module=settings_ui --output-filename=SAVER.exe --output-dir=build ^
   --assume-yes-for-downloads --company-name=SAVERNET --product-name="SAVER Nodo PILAR" ^
   --product-version=1.4.0 --file-version=1.4.0 ^
   --windows-icon-from-ico=icons\saver.ico --include-data-dir=icons=icons saver_app.py
