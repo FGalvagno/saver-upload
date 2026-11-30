@@ -72,6 +72,13 @@ def path_value(t):
 # Parámetros editables de cada equipo: (etiqueta, ruta dentro del instrumento, tipo, obligatorio, sólo_licel)
 def _specs(inst):
     licel = inst.get("type") == "licel"
+    if inst.get("type") == "ups":
+        return [("Fuente: auto, nut o windows", ("source",), str, False),
+                ("Servidor NUT (vacío = 127.0.0.1)", ("host",), str, False),
+                ("Puerto NUT (vacío = 3493)", ("port",), int, False),
+                ("Nombre de la UPS en NUT (vacío = la primera)", ("ups",), str, False),
+                ("Consultar la UPS cada (s; 0 = sólo una vez por ciclo)", ("poll_seconds",), float, False),
+                ("Avisar si no hay datos hace más de (min; vacío = valor general)", ("stale_minutes",), float, False)]
     s = []
     if licel:
         s.append(("Hora de los archivos (horas respecto de UTC, p. ej. -3)", ("utc_offset_hours",), float, True))
@@ -142,12 +149,13 @@ class InstrumentDialog(_Modal):
         f = ttk.Frame(self, padding=12)
         f.pack(fill="both", expand=True)
         r = 0
-        ttk.Label(f, text="Ruta de los archivos (varias separadas por  |  ; se admite * y ?)").grid(row=r, column=0, columnspan=3, sticky="w")
-        r += 1
         self.v_path = tk.StringVar(value=path_text(inst.get("path", "")))
-        ttk.Entry(f, textvariable=self.v_path, width=70).grid(row=r, column=0, columnspan=2, sticky="we")
-        ttk.Button(f, text="Examinar…", command=self.browse).grid(row=r, column=2, padx=(6, 0))
-        r += 1
+        if inst.get("type") != "ups":              # la UPS no lee archivos
+            ttk.Label(f, text="Ruta de los archivos (varias separadas por  |  ; se admite * y ?)").grid(row=r, column=0, columnspan=3, sticky="w")
+            r += 1
+            ttk.Entry(f, textvariable=self.v_path, width=70).grid(row=r, column=0, columnspan=2, sticky="we")
+            ttk.Button(f, text="Examinar…", command=self.browse).grid(row=r, column=2, padx=(6, 0))
+            r += 1
         self.vars = []
         for etiqueta, ruta, tipo, obligatorio in _specs(inst):
             ttk.Label(f, text=etiqueta).grid(row=r, column=0, columnspan=2, sticky="w", pady=(8, 0))
@@ -176,7 +184,8 @@ class InstrumentDialog(_Modal):
     def ok(self):
         nuevo = copy.deepcopy(self.inst)
         try:
-            nuevo["path"] = path_value(self.v_path.get())
+            if self.inst.get("type") != "ups":
+                nuevo["path"] = path_value(self.v_path.get())
             for etiqueta, ruta, tipo, obligatorio, v in self.vars:
                 t = v.get().strip()
                 if not t:
@@ -356,7 +365,8 @@ class SettingsDialog(_Modal):
         for n, inst in enumerate(self.insts):
             self.tree.insert("", "end", iid=str(n), values=(
                 "sí" if inst.get("enabled", True) else "no", inst.get("name", "?"),
-                inst.get("type", "csv"), path_text(inst.get("path", ""))))
+                inst.get("type", "csv"), path_text(inst.get("path", "")) if inst.get("type") != "ups"
+                else "%s (%s)" % (inst.get("source", "auto"), inst.get("host", "127.0.0.1"))))
 
     def _sel(self):
         s = self.tree.selection()
