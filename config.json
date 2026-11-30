@@ -116,6 +116,24 @@
       }
     },
     {
+      "name": "ups_eaton",
+      "pc": "pasivos1",
+      "type": "ups",
+      "enabled": true,
+      "measurement": "ups",
+      "source": "auto",
+      "host": "127.0.0.1",
+      "port": 3493,
+      "ups": "",
+      "poll_seconds": 10,
+      "stale_minutes": 15,
+      "tags": {
+        "sitio": "pilar",
+        "pc": "pasivos1",
+        "equipo": "Eaton-9SX6000"
+      }
+    },
+    {
       "name": "guv_2511",
       "pc": "pasivos2",
       "enabled": true,
