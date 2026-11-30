@@ -46,9 +46,17 @@ CAMPOS_NUT = {
     "potencia_va": "ups.power",
     "temperatura_c": "ups.temperature",
     "temperatura_ambiente_c": "ambient.temperature",
+    "bypass_v": "input.bypass.voltage",
+    "bypass_hz": "input.bypass.frequency",
+    "factor_potencia": "output.powerfactor",
+    "eficiencia_pct": "ups.efficiency",
+    "cargador": "battery.charger.status",
     "alarma": "ups.alarm",
     "autotest": "ups.test.result",
 }
+
+# Valores que la UPS usa para "sin dato" (la 9SX informa battery.runtime = 65535 cuando no puede estimarla)
+SIN_DATO = {"battery.runtime": ("65535",)}
 
 # Banderas de ups.status que generan evento al aparecer y al desaparecer: bandera -> (tipo, descripción)
 BANDERAS = {
@@ -407,7 +415,7 @@ def collect_ups(inst, state, col, build_line):
         mapa = inst.get("fields") or CAMPOS_NUT
         campos = []
         for nombre, var in mapa.items():
-            if vals.get(var, "") != "":
+            if vals.get(var, "") != "" and vals[var] not in SIN_DATO.get(var, ()):
                 campos.append((nombre, _campo(vals[var])))
         estado = vals.get("ups.status", "")
         tokens = estado.split()
