@@ -1,0 +1,269 @@
+{
+  "influx": {
+    "url": "https://us-east-1-1.aws.cloud2.influxdata.com",
+    "bucket": "PILAR",
+    "token_env": "INFLUX_TOKEN"
+  },
+  "collector": {
+    "interval_seconds": 300,
+    "batch_size": 5000,
+    "skip_older_than_days": 25,
+    "stale_minutes": 120
+  },
+  "instruments": [
+    {
+      "name": "aws_cr1000",
+      "pc": "pasivos1",
+      "enabled": true,
+      "measurement": "aws",
+      "path": "C:/COR_PASIVOS/COR_AWS-DATOS/COR_AWS.dat",
+      "parser": {
+        "type": "csv",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "header": true,
+        "skip_lines": 1,
+        "skip_after_header": 2,
+        "decimal": ".",
+        "missing_values": [
+          "",
+          "NAN",
+          "NaN",
+          "nan"
+        ]
+      },
+      "timestamp": {
+        "column": "TIMESTAMP",
+        "format": "%Y-%m-%d %H:%M:%S",
+        "utc_offset_hours": -3
+      },
+      "tags": {
+        "sitio": "pilar",
+        "pc": "pasivos1",
+        "equipo": "AWS-CR1000"
+      },
+      "fields": {
+        "registro": {
+          "column": "RECORD",
+          "type": "int"
+        },
+        "bateria_v": "BattV",
+        "temperatura_c": "AirTemperature_Avg",
+        "humedad_pct": "RelHumidity_Avg",
+        "punto_rocio_c": "DewPoint_Avg",
+        "presion_abs_hpa": "AbsAirPressure_Avg",
+        "presion_rel_hpa": "RelAirPressure_Avg",
+        "tipo_precip": {
+          "column": "PrecipitationType",
+          "type": "int"
+        },
+        "intensidad_precip_mm_h": "PrecipitationIntensity_Avg",
+        "precip_diferencia_mm": "PrecipDifference",
+        "precip_acumulada_mm": "PrecipAbsolute",
+        "viento_vel_media_ms": "WindSpeedAvg",
+        "viento_vel_max_ms": "WindSpeedMax",
+        "viento_vel_min_ms": "WindSpeedMin",
+        "viento_vel_inst_ms": "WindSpeedAct",
+        "viento_vel_vect_ms": "WindSpeedVct_Avg",
+        "viento_dir_vect_grados": "WindDirectionVct_Avg",
+        "viento_dir_inst_grados": "WindDirectionAct",
+        "brujula_grados": "CompassHeading",
+        "viento_calidad_pct": "WindQuality",
+        "viento_vel_wvt_ms": "WindSpeedAct_S_WVT",
+        "viento_dir_wvt_grados": "WindDirectionAct_D1_WVT"
+      }
+    },
+    {
+      "name": "radiacion_cr1000",
+      "pc": "pasivos1",
+      "enabled": true,
+      "measurement": "radiacion",
+      "path": "C:/COR_PASIVOS/COR_PIRA-UVA-UVB-DATOS/COR_PIRA-UVA-UVB.dat",
+      "parser": {
+        "type": "csv",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "header": true,
+        "skip_lines": 1,
+        "skip_after_header": 2,
+        "decimal": ".",
+        "missing_values": [
+          "",
+          "NAN",
+          "NaN",
+          "nan"
+        ]
+      },
+      "timestamp": {
+        "column": "TIMESTAMP",
+        "format": "%Y-%m-%d %H:%M:%S",
+        "utc_offset_hours": -3
+      },
+      "tags": {
+        "sitio": "pilar",
+        "pc": "pasivos1",
+        "equipo": "CR1000-RAD"
+      },
+      "fields": {
+        "registro": {
+          "column": "RECORD",
+          "type": "int"
+        },
+        "bateria_v": "BattV",
+        "piranometro_mv": "Piranom",
+        "uva_mv": "UVA",
+        "uvb_mv": "UVB"
+      }
+    },
+    {
+      "name": "guv_2511",
+      "pc": "pasivos2",
+      "enabled": true,
+      "measurement": "guv",
+      "path": "C:/GUV2511_154/*.csv",
+      "newest_files": 2,
+      "parser": {
+        "type": "csv",
+        "delimiter": ",",
+        "encoding": "cp1252",
+        "header": true,
+        "skip_lines": 1,
+        "skip_after_header": 6,
+        "decimal": "."
+      },
+      "timestamp": {
+        "column": "Label",
+        "format": "%d/%m/%Y %H:%M:%S",
+        "ampm": true,
+        "utc_offset_hours": -3
+      },
+      "tags": {
+        "sitio": "pilar",
+        "pc": "pasivos2",
+        "equipo": "GUV-2511"
+      },
+      "fields": {
+        "ed0_gnd": "Ed0Gnd",
+        "ed0_305": "Ed0305",
+        "ed0_313": "Ed0313",
+        "ed0_320": "Ed0320",
+        "ed0_340": "Ed0340",
+        "ed0_380": "Ed0380",
+        "ed0_395": "Ed0395",
+        "ed0_par": "Ed0PAR",
+        "temperatura_interna": "Ed0Temp",
+        "tension_entrada": "Ed0Vin",
+        "promedios": {
+          "column": "# averaged",
+          "type": "int"
+        }
+      }
+    },
+    {
+      "name": "disdrometro",
+      "pc": "pasivos2",
+      "enabled": true,
+      "measurement": "disdrometro",
+      "path": "C:/Disdrometro_DATOS/data.csv",
+      "parser": {
+        "type": "csv",
+        "delimiter": ";",
+        "encoding": "utf-8",
+        "header": false,
+        "decimal": ".",
+        "missing_values": [
+          "",
+          "-9.999"
+        ],
+        "columns": [
+          "fecha",
+          "hora",
+          "intensidad",
+          "acumulado",
+          "synop",
+          "metar",
+          "nws",
+          "reflectividad",
+          "visibilidad",
+          "amplitud_laser",
+          "particulas",
+          "temp_sensor",
+          "corriente_calef",
+          "tension_alim",
+          "energia_cinetica",
+          "codigo_error",
+          "estado_sensor"
+        ]
+      },
+      "timestamp": {
+        "columns": [
+          "fecha",
+          "hora"
+        ],
+        "format": "%d.%m.%Y %H:%M:%S",
+        "utc_offset_hours": -3
+      },
+      "tags": {
+        "sitio": "pilar",
+        "pc": "pasivos2",
+        "equipo": "disdrometro"
+      },
+      "fields": {
+        "intensidad_mm_h": "intensidad",
+        "acumulado_mm": "acumulado",
+        "codigo_synop": {
+          "column": "synop",
+          "type": "int"
+        },
+        "codigo_metar": {
+          "column": "metar",
+          "type": "string"
+        },
+        "codigo_nws": {
+          "column": "nws",
+          "type": "string"
+        },
+        "reflectividad_dbz": "reflectividad",
+        "visibilidad_m": "visibilidad",
+        "amplitud_laser": "amplitud_laser",
+        "particulas": {
+          "column": "particulas",
+          "type": "int"
+        },
+        "temp_sensor_c": "temp_sensor",
+        "corriente_calefaccion_a": "corriente_calef",
+        "tension_alimentacion_v": "tension_alim",
+        "energia_cinetica": "energia_cinetica",
+        "codigo_error": {
+          "column": "codigo_error",
+          "type": "int"
+        },
+        "estado_sensor": {
+          "column": "estado_sensor",
+          "type": "int"
+        }
+      }
+    },
+    {
+      "name": "lidar_licel",
+      "pc": "lidar",
+      "type": "licel",
+      "enabled": true,
+      "path": "C:/Users/LIDAR HSRL I/Documents/Data",
+      "file_prefix": "h",
+      "utc_offset_hours": 0,
+      "zero_bin": 8,
+      "bias_bins": 500,
+      "bins_per_level": 16,
+      "max_height_m": 15000,
+      "min_files": 5,
+      "catchup_hours": 24,
+      "folders_back": 3,
+      "grace_seconds": 180,
+      "tags": {
+        "sitio": "pilar",
+        "equipo": "LIDAR"
+      }
+    }
+  ]
+}

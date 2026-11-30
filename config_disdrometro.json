@@ -1,0 +1,54 @@
+{
+  "influx": {
+    "url": "https://us-east-1-1.aws.cloud2.influxdata.com",
+    "bucket": "PILAR",
+    "org": "",
+    "token_env": "INFLUX_TOKEN"
+  },
+  "collector": {
+    "interval_seconds": 300,
+    "batch_size": 1000,
+    "state_file": "estado/state.json",
+    "spool_dir": "cola",
+    "log_file": "logs/collector.log",
+    "skip_older_than_days": 30
+  },
+  "instruments": [
+    {
+      "name": "disdrometro",
+      "enabled": true,
+      "measurement": "disdrometro",
+      "path": "C:/Disdrometro_DATOS/data.csv",
+      "parser": {
+        "type": "csv",
+        "delimiter": ";",
+        "encoding": "utf-8",
+        "header": false,
+        "decimal": ".",
+        "missing_values": ["", "-9.999"],
+        "columns": ["fecha", "hora", "intensidad", "acumulado", "synop", "metar", "nws", "reflectividad",
+                    "visibilidad", "amplitud_laser", "particulas", "temp_sensor", "corriente_calef",
+                    "tension_alim", "energia_cinetica", "codigo_error", "estado_sensor"]
+      },
+      "timestamp": {"columns": ["fecha", "hora"], "format": "%d.%m.%Y %H:%M:%S", "utc_offset_hours": -3},
+      "tags": {"sitio": "pilar", "equipo": "disdrometro"},
+      "fields": {
+        "intensidad_mm_h": "intensidad",
+        "acumulado_mm": "acumulado",
+        "codigo_synop": {"column": "synop", "type": "int"},
+        "codigo_metar": {"column": "metar", "type": "string"},
+        "codigo_nws": {"column": "nws", "type": "string"},
+        "reflectividad_dbz": "reflectividad",
+        "visibilidad_m": "visibilidad",
+        "amplitud_laser": "amplitud_laser",
+        "particulas": {"column": "particulas", "type": "int"},
+        "temp_sensor_c": "temp_sensor",
+        "corriente_calefaccion_a": "corriente_calef",
+        "tension_alimentacion_v": "tension_alim",
+        "energia_cinetica": "energia_cinetica",
+        "codigo_error": {"column": "codigo_error", "type": "int"},
+        "estado_sensor": {"column": "estado_sensor", "type": "int"}
+      }
+    }
+  ]
+}

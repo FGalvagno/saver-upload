@@ -1,0 +1,146 @@
+{
+  "influx": {
+    "url": "https://us-east-1-1.aws.cloud2.influxdata.com",
+    "bucket": "PILAR",
+    "org": "",
+    "token_env": "INFLUX_TOKEN"
+  },
+  "collector": {
+    "interval_seconds": 300,
+    "batch_size": 1000,
+    "state_file": "estado/state.json",
+    "spool_dir": "cola",
+    "log_file": "logs/collector.log",
+    "skip_older_than_days": 30,
+    "pc_name": "pasivos2"
+  },
+  "instruments": [
+    {
+      "name": "guv_2511",
+      "enabled": true,
+      "measurement": "guv",
+      "path": "C:/GUV2511_154/*.csv",
+      "newest_files": 2,
+      "parser": {
+        "type": "csv",
+        "delimiter": ",",
+        "encoding": "cp1252",
+        "header": true,
+        "skip_lines": 1,
+        "skip_after_header": 6,
+        "decimal": "."
+      },
+      "timestamp": {
+        "column": "Label",
+        "format": "%d/%m/%Y %H:%M:%S",
+        "ampm": true,
+        "utc_offset_hours": -3
+      },
+      "tags": {
+        "sitio": "pilar",
+        "pc": "pasivos2",
+        "equipo": "GUV-2511"
+      },
+      "fields": {
+        "ed0_gnd": "Ed0Gnd",
+        "ed0_305": "Ed0305",
+        "ed0_313": "Ed0313",
+        "ed0_320": "Ed0320",
+        "ed0_340": "Ed0340",
+        "ed0_380": "Ed0380",
+        "ed0_395": "Ed0395",
+        "ed0_par": "Ed0PAR",
+        "temperatura_interna": "Ed0Temp",
+        "tension_entrada": "Ed0Vin",
+        "promedios": {
+          "column": "# averaged",
+          "type": "int"
+        }
+      }
+    },
+    {
+      "name": "disdrometro",
+      "enabled": true,
+      "measurement": "disdrometro",
+      "path": "C:/Disdrometro_DATOS/data.csv",
+      "parser": {
+        "type": "csv",
+        "delimiter": ";",
+        "encoding": "utf-8",
+        "header": false,
+        "decimal": ".",
+        "missing_values": [
+          "",
+          "-9.999"
+        ],
+        "columns": [
+          "fecha",
+          "hora",
+          "intensidad",
+          "acumulado",
+          "synop",
+          "metar",
+          "nws",
+          "reflectividad",
+          "visibilidad",
+          "amplitud_laser",
+          "particulas",
+          "temp_sensor",
+          "corriente_calef",
+          "tension_alim",
+          "energia_cinetica",
+          "codigo_error",
+          "estado_sensor"
+        ]
+      },
+      "timestamp": {
+        "columns": [
+          "fecha",
+          "hora"
+        ],
+        "format": "%d.%m.%Y %H:%M:%S",
+        "utc_offset_hours": -3
+      },
+      "tags": {
+        "sitio": "pilar",
+        "pc": "pasivos2",
+        "equipo": "disdrometro"
+      },
+      "fields": {
+        "intensidad_mm_h": "intensidad",
+        "acumulado_mm": "acumulado",
+        "codigo_synop": {
+          "column": "synop",
+          "type": "int"
+        },
+        "codigo_metar": {
+          "column": "metar",
+          "type": "string"
+        },
+        "codigo_nws": {
+          "column": "nws",
+          "type": "string"
+        },
+        "reflectividad_dbz": "reflectividad",
+        "visibilidad_m": "visibilidad",
+        "amplitud_laser": "amplitud_laser",
+        "particulas": {
+          "column": "particulas",
+          "type": "int"
+        },
+        "temp_sensor_c": "temp_sensor",
+        "corriente_calefaccion_a": "corriente_calef",
+        "tension_alimentacion_v": "tension_alim",
+        "energia_cinetica": "energia_cinetica",
+        "codigo_error": {
+          "column": "codigo_error",
+          "type": "int"
+        },
+        "estado_sensor": {
+          "column": "estado_sensor",
+          "type": "int"
+        }
+      }
+    }
+  ]
+}

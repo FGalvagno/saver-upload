@@ -221,3 +221,34 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Monitor SAVER ----
+# estado y datos locales del recolector
+estado/
+cola/
+logs/
+*.lp
+*.lp.tmp
+*.rechazado
+# pruebas locales
+test/received.txt
+test/fake.log
+test/fail429
+test/estado/
+test/cola/
+test/logs/
+__pycache__/
+*.pyc
+# nunca versionar credenciales
+.env
+*.token
+token.txt
+cola_lidar/
+colector_lidar.log
+*.bak
+.config_validacion.tmp
+build/
+ultima_config.txt
+saver_app_error.txt
+ui_prefs.json
+ultima_pc.txt

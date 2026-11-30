@@ -1,0 +1,35 @@
+{
+  "influx": {
+    "url": "https://us-east-1-1.aws.cloud2.influxdata.com/",
+    "bucket": "PILAR",
+    "token_env": "INFLUX_TOKEN"
+  },
+  "collector": {
+    "pc_name": "lidar",
+    "interval_seconds": 300,
+    "state_file": "estado/state_lidar.json",
+    "spool_dir": "cola_lidar",
+    "log_file": "colector_lidar.log",
+    "batch_size": 5000,
+    "skip_older_than_days": 25
+  },
+  "instruments": [
+    {
+      "name": "lidar_licel",
+      "type": "licel",
+      "enabled": true,
+      "path": "C:/Users/Facundo Galvagno/Documents/Data",
+      "file_prefix": "h",
+      "utc_offset_hours": 0,
+      "zero_bin": 8,
+      "bias_bins": 500,
+      "bins_per_level": 16,
+      "max_height_m": 15000,
+      "min_files": 5,
+      "catchup_hours": 24,
+      "folders_back": 3,
+      "grace_seconds": 180,
+      "tags": { "sitio": "pilar", "equipo": "LIDAR" }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "influx": {
+    "url": "https://us-east-1-1.aws.cloud2.influxdata.com",
+    "bucket": "PILAR",
+    "org": "",
+    "token_env": "INFLUX_TOKEN"
+  },
+  "collector": {
+    "interval_seconds": 300,
+    "batch_size": 1000,
+    "state_file": "estado/state.json",
+    "spool_dir": "cola",
+    "log_file": "logs/collector.log",
+    "skip_older_than_days": 30
+  },
+  "instruments": [
+    {
+      "name": "aws_cr1000",
+      "enabled": true,
+      "measurement": "aws",
+      "path": "C:/COR_PASIVOS/COR_AWS-DATOS/COR_AWS.dat",
+      "parser": {
+        "type": "csv",
+        "delimiter": ",",
+        "encoding": "utf-8",
+        "header": true,
+        "skip_lines": 1,
+        "skip_after_header": 2,
+        "decimal": ".",
+        "missing_values": ["", "NAN", "NaN", "nan"]
+      },
+      "timestamp": {"column": "TIMESTAMP", "format": "%Y-%m-%d %H:%M:%S", "utc_offset_hours": -3},
+      "tags": {"sitio": "pilar", "equipo": "AWS-CR1000"},
+      "fields": {
+        "registro": {"column": "RECORD", "type": "int"},
+        "bateria_v": "BattV",
+        "temperatura_c": "AirTemperature_Avg",
+        "humedad_pct": "RelHumidity_Avg",
+        "punto_rocio_c": "DewPoint_Avg",
+        "presion_abs_hpa": "AbsAirPressure_Avg",
+        "presion_rel_hpa": "RelAirPressure_Avg",
+        "tipo_precip": {"column": "PrecipitationType", "type": "int"},
+        "intensidad_precip_mm_h": "PrecipitationIntensity_Avg",
+        "precip_diferencia_mm": "PrecipDifference",
+        "precip_acumulada_mm": "PrecipAbsolute",
+        "viento_vel_media_ms": "WindSpeedAvg",
+        "viento_vel_max_ms": "WindSpeedMax",
+        "viento_vel_min_ms": "WindSpeedMin",
+        "viento_vel_inst_ms": "WindSpeedAct",
+        "viento_vel_vect_ms": "WindSpeedVct_Avg",
+        "viento_dir_vect_grados": "WindDirectionVct_Avg",
+        "viento_dir_inst_grados": "WindDirectionAct",
+        "brujula_grados": "CompassHeading",
+        "viento_calidad_pct": "WindQuality",
+        "viento_vel_wvt_ms": "WindSpeedAct_S_WVT",
+        "viento_dir_wvt_grados": "WindDirectionAct_D1_WVT"
+      }
+    }
+  ]
+}

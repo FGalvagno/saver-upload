@@ -1,0 +1,26 @@
+{
+  "influx": {"url": "http://127.0.0.1:8086", "bucket": "saver_pilar", "token_env": "NO_EXISTE", "token": "testtoken"},
+  "collector": {"interval_seconds": 5, "batch_size": 3, "state_file": "estado/state.json", "spool_dir": "cola", "log_file": "logs/collector.log", "skip_older_than_days": 30},
+  "instruments": [
+    {
+      "name": "meteo", "enabled": true, "measurement": "meteo", "path": "datos/meteo/*.csv",
+      "parser": {"type": "csv", "delimiter": ";", "encoding": "utf-8-sig", "header": true, "decimal": "."},
+      "timestamp": {"columns": ["Fecha", "Hora"], "format": "%d/%m/%Y %H:%M:%S", "utc_offset_hours": -3},
+      "tags": {"sitio": "pilar"},
+      "fields": {"temperatura": "Temp", "humedad": "HR", "presion": "Pres", "precipitacion": {"column": "Precip", "type": "float"}}
+    },
+    {
+      "name": "topas", "enabled": true, "measurement": "pm", "path": ["datos/topas/*.csv"],
+      "parser": {"type": "csv", "delimiter": ";", "header": false, "columns": ["Fecha", "Hora", "PM1", "PM25", "PM10"], "decimal": ","},
+      "timestamp": {"columns": ["Fecha", "Hora"], "format": "%Y-%m-%d %H:%M:%S", "utc_offset_hours": -3},
+      "tags": {"sitio": "pilar", "equipo": "TOPAS"},
+      "fields": {"pm1": "PM1", "pm25": "PM25", "pm10": "PM10"}
+    },
+    {
+      "name": "lidar_desactivado", "enabled": false, "path": "datos/lidar/*.csv",
+      "parser": {"type": "csv", "header": true},
+      "timestamp": {"column": "t", "format": "%Y-%m-%d %H:%M:%S"},
+      "fields": {"x": "x"}
+    }
+  ]
+}

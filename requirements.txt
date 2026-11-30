@@ -1,0 +1,9 @@
+# Recolector SAVERNET - Nodo PILAR
+# Compatible con Python 3.8 o superior (Windows 7: Python 3.8 es la última versión).
+#
+# El recolector usa sólo la biblioteca estándar de Python: no hay paquetes
+# externos que instalar. Este archivo queda vacío a propósito; si en el futuro
+# se agrega una dependencia, se declara aquí con versión fijada compatible con 3.8.
+#
+# Instalar (no hace nada, pero deja el entorno documentado):
+#   python -m pip install -r requirements.txt
